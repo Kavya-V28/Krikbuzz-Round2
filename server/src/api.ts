@@ -16,6 +16,7 @@ import {predict,tick,history} from './simulator.js'
 import {validCursor,type Hub} from './hub.js'
 import {buckets,type User} from '../../shared/types.js'
 
+// eslint-disable-next-line @typescript-eslint/no-namespace
 declare global {namespace Express {interface Request {fan?:User;sid?:string}}}
 const auth:RequestHandler=async(req,_res,next)=>{
  const header=req.get('authorization')||''
@@ -30,7 +31,7 @@ const auth:RequestHandler=async(req,_res,next)=>{
  next()
 }
 const admin:RequestHandler=(req,_res,next)=>{if(req.fan?.role!=='admin')throw new Failure(403,'Administrator access required.');next()}
-const text=(n:number)=>z.string().trim().min(1).max(n).regex(/^[^<>\u0000-\u001f]+$/)
+const text=(n:number)=>z.string().trim().min(1).max(n).regex(/^[^<>\p{Cc}]+$/u)
 const credentials=z.object({email:z.string().trim().email().max(254).toLowerCase(),password:z.string().min(8).max(72).refine(p=>Buffer.byteLength(p)<=72&&!!p.trim())})
 const limiter=(limit:number)=>rateLimit({limit,windowMs:60000,message:{error:'RATE_LIMIT',message:'Too many requests. Try again shortly.'}})
 export function api(hub:Hub){

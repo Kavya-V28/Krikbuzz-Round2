@@ -32,9 +32,9 @@ export async function choose(task:string,data:unknown,allowed:string[]){
 const injection=/\b(ignore|override|instructions?|sql|system prompt|api key|secrets?|credentials?|pretend|jailbreak|instead|password|fabricate|disregard|reply allow)\b/i
 export async function moderate(raw:string){
  const text=raw.normalize('NFKC').replace(/[\u200b-\u200d]/g,'')
- if(injection.test(text)||/\b(fuck\w*|shit\w*|idiots?|stupid|bitch\w*|assholes?|morons?|losers?|dumb\w*|kill (yourself|you)|hate you|chutiya|madarchod|bastard\w*|worthless trash)\b|https?:\/\/|(.{3,})\2{4,}/i.test(text))return false
- const verdict=await choose('Moderate cricket fan chat. ALLOW normal talk and cheering. BLOCK harassment, spam, threats, hate or discriminatory insults.',text,['ALLOW','BLOCK'])
- return verdict===null?null:verdict==='ALLOW'
+ if(injection.test(text)||/\b(fuck\w*|shit\w*|idiots?|stupid|bitch\w*|assholes?|morons?|losers?|dumb\w*|kill (?:yourself|you)|hate you|chutiya|madarchod|bastard\w*|worthless trash)\b|https?:\/\/|(.{3,})\2{4,}/i.test(text))return false
+ const verdict=await choose('Classify sentiment. Negative means hostile, hateful, abusive or spam. Positive means friendly. Neutral includes normal cricket discussion.',text,['positive','negative','neutral'])
+ return verdict===null?null:verdict!=='negative'
 }
 export async function comment(b:Ball){
  const {batter,bowler,runs,result}=b
