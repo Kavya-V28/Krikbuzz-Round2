@@ -16,7 +16,7 @@ redis.call('PEXPIRE',KEYS[1],10000)
 return 1`
 export function createHub(){
  const wss=new WebSocketServer({noServer:true,maxPayload:1024})
- const pub=cfg.REDIS_URL?createClient({url:cfg.REDIS_URL,RESP:2,disableOfflineQueue:true}):null
+ const pub=cfg.REDIS_URL?createClient({url:cfg.REDIS_URL,disableOfflineQueue:true}):null
  const sub=pub?.duplicate()
  const local=new Map<string,number[]>()
  const alive=new Set<WebSocket>()

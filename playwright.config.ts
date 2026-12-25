@@ -1,0 +1,3 @@
+import {defineConfig} from '@playwright/test'
+const baseURL='http://127.0.0.1:3217'
+export default defineConfig({testDir:'e2e',timeout:60000,use:{baseURL,channel:process.platform==='win32'?'msedge':undefined},webServer:{command:'npx tsx scripts/browser.ts',url:baseURL+'/api/health',reuseExistingServer:false}})

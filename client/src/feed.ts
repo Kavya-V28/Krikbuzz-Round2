@@ -32,7 +32,7 @@ export function useFeed(){
  save({s:balls.at(-1)?.state||s,balls})
  }
  const socket=ws=new WebSocket(location.origin.replace(/^http/,'ws')+'/ws?matchId=demo&since='+current!.s.seq)
- socket.onclose=e=>{if(e.code===1008)current=undefined;later()}
+ socket.onopen=()=>{if(!dead)label('Catching up')};socket.onclose=e=>{if(e.code===1008)current=undefined;later()}
  socket.onmessage=m=>{
  if(dead||socket!==ws||!current)return
  const e:Event=JSON.parse(m.data)

@@ -11,7 +11,7 @@ self.addEventListener('fetch',e=>{
  const u=new URL(e.request.url)
  if(e.request.method!=='GET'||u.origin!==location.origin||u.pathname.startsWith('/api'))return
  if(e.request.mode==='navigate')e.respondWith(fetch(e.request).catch(()=>caches.match('/')))
- else e.respondWith(caches.match(e.request).then(hit=>hit||fetch(e.request)))
+ else e.respondWith(caches.match(e.request,{ignoreVary:true}).then(hit=>hit||fetch(e.request)))
 })
 self.addEventListener('push',e=>{const d=e.data.json();e.waitUntil(self.registration.showNotification(d.title||'Wicket!',{body:d.body,icon:'/icon-192.png'}))})
 self.addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil(clients.openWindow('/match/live'))})
