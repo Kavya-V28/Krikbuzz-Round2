@@ -11,7 +11,7 @@ Follow Mumbai Waves and Delhi Kites through continuously simulated five-over mat
 Keep the original application on 3000. This separate project uses **http://127.0.0.1:3100**. Use the exact hostname because the server verifies WebSocket origins. The machine-specific .runtime directory, model, database and .env are deliberately excluded from Git.
 
 ```powershell
-cd C:\Users\kavya\IVF-Embryo-Classification-System\krikbuzz-live
+cd C:\Users\kavya\Krikbuzz-Round2
 powershell.exe -NoProfile -File .\start-local.ps1
 ```
 
