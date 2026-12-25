@@ -1,0 +1,49 @@
+{
+  "name": "krikbuzz-live",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "client",
+    "server"
+  ],
+  "engines": {
+    "node": ">=24.2"
+  },
+  "scripts": {
+    "dev": "tsx watch server/src/index.ts",
+    "build": "npm run typecheck && vite build client && tsc -p server/tsconfig.json",
+    "start": "node build/server/src/index.js",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint client/src server/src shared",
+    "test": "vitest run --no-file-parallelism",
+    "test:e2e": "playwright test",
+    "test:load": "tsx scripts/load.ts",
+    "db:migrate": "tsx scripts/db.ts",
+    "db:seed": "tsx scripts/db.ts seed",
+    "setup-model": "node scripts/download-model.mjs",
+    "check-ai": "tsx scripts/check-ai.ts",
+    "format": "prettier --write client/src server/src server/tests scripts shared"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "@playwright/test": "^1.66.1",
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/node": "^24.19.5",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/supertest": "^7.2.1",
+    "@types/ws": "^8.18.2",
+    "@vitejs/plugin-react": "^5.2.0",
+    "eslint": "^9.39.5",
+    "prettier": "^3.10.3",
+    "supertest": "^7.3.2",
+    "tsx": "^4.23.16",
+    "typescript": "5.9",
+    "typescript-eslint": "^8.77.0",
+    "vite": "^7.3.8",
+    "vitest": "^4.1.12"
+  }
+}
