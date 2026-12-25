@@ -1,0 +1,11 @@
+.git
+.env*
+.runtime
+**/node_modules
+models
+build
+client/dist
+test-results
+playwright-report
+*.log
+*.zip
