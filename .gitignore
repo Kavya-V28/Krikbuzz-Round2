@@ -1,0 +1,13 @@
+node_modules/
+.env
+.env.*
+!.env.example
+*.log
+.runtime/
+models/
+build/
+dist/
+test-results/
+playwright-report/
+coverage/
+*.zip
