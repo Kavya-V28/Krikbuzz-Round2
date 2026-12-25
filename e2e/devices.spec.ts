@@ -45,7 +45,15 @@ test("browser push event shows a single notification per wicket", async ({
   });
   await session.send("ServiceWorker.enable");
   await page.goto("/");
-  await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
+  await page.evaluate(async () => {
+    const reg = await navigator.serviceWorker.ready;
+    const worker = reg.active!;
+    if (worker.state !== "activated") {
+      await new Promise<void>((resolve) => worker.addEventListener("statechange", () => {
+        if (worker.state === "activated") resolve();
+      }));
+    }
+  });
   await expect.poll(() => registrationId).not.toBe("");
   const dispatch = async (body: string) =>
     session.send("ServiceWorker.deliverPushMessage", {

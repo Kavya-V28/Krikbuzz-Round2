@@ -6,7 +6,7 @@ export default defineConfig({
   timeout: 60000,
   use: {
     baseURL,
-    channel: process.platform === "win32" ? "msedge" : undefined,
+    channel: process.platform === "win32" ? "msedge" : "chromium",
   },
   webServer: {
     command: "npx tsx scripts/browser.ts",
