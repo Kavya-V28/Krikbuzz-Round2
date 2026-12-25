@@ -1,6 +1,17 @@
 name: verify
 on: [push, pull_request]
 jobs:
+  container:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t krikbuzz-check .
+      - name: Verify local inference inside the release image without network access
+        run: |
+          export JWT_SECRET=$(openssl rand -hex 32)
+          docker run --rm --network none -e NODE_ENV=development -e AI_PROVIDER=local -e JWT_SECRET -e DATABASE_URL=postgresql://localhost/unused krikbuzz-check npm run check-ai
   test:
     runs-on: ubuntu-latest
     services:
