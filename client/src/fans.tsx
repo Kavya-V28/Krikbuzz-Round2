@@ -179,7 +179,7 @@ export function Board() {
 type Speech = {
   onresult: (e: { results: { transcript: string }[][] }) => void;
   onend: () => void;
-  onerror: () => void;
+  onerror: (event: { error: string }) => void;
   start: () => void;
   stop: () => void;
 };
@@ -210,18 +210,40 @@ export function Talk({ ai = false }: { ai?: boolean }) {
   useEffect(() => () => voice.current?.stop(), []);
   function record() {
     if (!SpeechInput) return;
-    if (listening) return voice.current?.stop();
-    const rec = (voice.current = new SpeechInput());
-    rec.onresult = (e) => set(e.results[0][0].transcript.slice(0, 240));
-    rec.onerror = () => say("Check microphone permissions or type instead.");
-    rec.onend = () => listen(false);
-    say("");
-    listen(true);
-    rec.start();
+    try {
+      if (listening) {
+        voice.current?.stop();
+        listen(false);
+        return;
+      }
+      const rec = (voice.current = new SpeechInput());
+      rec.onresult = (e) => {
+        if (voice.current !== rec) return;
+        set(e.results[0][0].transcript.slice(0, 240));
+        say("Review the transcript, then press Send.");
+      };
+      rec.onerror = (e) => {
+        if (voice.current !== rec) return;
+        listen(false);
+        say(
+          e.error === "not-allowed"
+            ? "Microphone access denied. Allow access or type instead."
+            : "Voice input unavailable. Try again or type instead.",
+        );
+      };
+      rec.onend = () => listen(false);
+      say("");
+      listen(true);
+      rec.start();
+    } catch {
+      listen(false);
+      say("Voice input unavailable. Try again or type instead.");
+    }
   }
   function submit(e: FormEvent) {
     e.preventDefault();
-    if (!value.trim() || !live || busy) return;
+    if (!value.trim() || !live || busy || listening) return;
+    say("");
     void run(async () => {
       if (ai) {
         const a = await api<Answer>(base + "/ask", { question: value });

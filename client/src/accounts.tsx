@@ -73,12 +73,17 @@ export function Profile({ change }: Props) {
   const { user, live, toast } = useContext(Context),
     { run, busy, error } = useTask();
   const [on, set] = useState(false);
-  const supported = "serviceWorker" in navigator && "PushManager" in window;
+  const supported =
+    window.isSecureContext &&
+    "Notification" in window &&
+    "serviceWorker" in navigator &&
+    "PushManager" in window;
   useEffect(() => {
     if (supported)
       void navigator.serviceWorker.ready
         .then((r) => r.pushManager.getSubscription())
-        .then((s) => set(!!s));
+        .then((s) => set(!!s))
+        .catch(() => set(false));
   }, [supported]);
   if (!user) return <Navigate to="/login" />;
   async function toggle() {
@@ -120,6 +125,28 @@ export function Profile({ change }: Props) {
         </button>
       ) : (
         <p>Push unavailable on this device.</p>
+      )}
+      {on && (
+        <button
+          disabled={busy || !live}
+          onClick={() =>
+            run(async () => {
+              const sub = await (
+                await navigator.serviceWorker.ready
+              ).pushManager.getSubscription();
+              if (!sub) {
+                set(false);
+                throw Error("Enable alerts again.");
+              }
+              await api("/push/test", { endpoint: sub.endpoint });
+              toast(
+                "Push service accepted the test. Check your notifications.",
+              );
+            })
+          }
+        >
+          Send test notification
+        </button>
       )}
       {error}
       <button

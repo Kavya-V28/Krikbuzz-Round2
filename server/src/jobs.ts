@@ -10,6 +10,35 @@ if (cfg.VAPID_PRIVATE_KEY && cfg.VAPID_PUBLIC_KEY && cfg.VAPID_SUBJECT)
     cfg.VAPID_PRIVATE_KEY,
   );
 
+export async function testPush(uid: string, endpoint: string) {
+  const row = (
+    await pool.query(
+      "SELECT data FROM subscriptions WHERE endpoint=$1 AND uid=$2",
+      [endpoint, uid],
+    )
+  ).rows[0];
+  if (!row) return "missing";
+  try {
+    await push.sendNotification(
+      row.data,
+      JSON.stringify({
+        title: "Krikbuzz Live",
+        body: "Test notification. Wicket alerts are enabled.",
+      }),
+      { TTL: 60, timeout: 5000 },
+    );
+    return "accepted";
+  } catch (err) {
+    if ([404, 410].includes((err as { statusCode: number }).statusCode)) {
+      await pool.query(
+        "DELETE FROM subscriptions WHERE endpoint=$1 AND uid=$2",
+        [endpoint, uid],
+      );
+      return "missing";
+    }
+    return "failed";
+  }
+}
 async function notifyWicket(b: Ball) {
   const subs = (await pool.query("SELECT * FROM subscriptions")).rows;
   for (const row of subs) {

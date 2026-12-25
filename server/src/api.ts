@@ -14,6 +14,7 @@ import { resolve } from "node:path";
 import { once } from "node:events";
 import { pool, state, board, tx, emit } from "./db.js";
 import { cfg, id, log, Failure } from "./config.js";
+import { testPush } from "./jobs.js";
 import { ask, moderate, aiStatus } from "./ai.js";
 import { predict, tick, history } from "./simulator.js";
 import { validCursor, type Hub } from "./hub.js";
@@ -315,6 +316,20 @@ export function api(hub: Hub) {
   app.get("/api/push/key", (_req, res) => {
     res.json({ key: cfg.VAPID_PUBLIC_KEY || null });
   });
+  app.post("/api/push/test", auth, limiter(5), async (req, res) => {
+    const result = await testPush(
+      req.fan!.id,
+      z.string().url().parse(req.body?.endpoint),
+    );
+    if (result === "missing")
+      throw new Failure(
+        404,
+        "Subscription expired. Disable and enable alerts again.",
+      );
+    if (result === "failed")
+      throw new Failure(503, "Push service unavailable. Try again later.");
+    res.json({ accepted: true });
+  });
   app.post("/api/push/subscribe", auth, async (req, res) => {
     const data = z
       .object({
@@ -368,21 +383,17 @@ export function api(hub: Hub) {
       return;
     }
     if (e instanceof z.ZodError || e.status === 400 || e.status === 413) {
-      res
-        .status(e.status || 400)
-        .json({
-          error: "INVALID_INPUT",
-          message: "Check the required fields and lengths.",
-        });
+      res.status(e.status || 400).json({
+        error: "INVALID_INPUT",
+        message: "Check the required fields and lengths.",
+      });
       return;
     }
     log("request_failed", { code: e.code ?? "internal" });
-    res
-      .status(500)
-      .json({
-        error: "INTERNAL_ERROR",
-        message: "Unable to complete request.",
-      });
+    res.status(500).json({
+      error: "INTERNAL_ERROR",
+      message: "Unable to complete request.",
+    });
   };
   app.use(errors);
   return app;

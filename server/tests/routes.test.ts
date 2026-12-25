@@ -205,6 +205,32 @@ it("voids unstarted overs and settles the final partial over exactly once", asyn
   expect(rows.rows).toEqual([{ points: 10 }, { points: -1 }]);
   expect((await board())[0].points).toBe(20);
 });
+it("restricts push subscriptions, test sends and deletion to their owner", async () => {
+  const endpoint = "https://fcm.googleapis.com/example-" + crypto.randomUUID();
+  const keys = { auth: "a".repeat(22), p256dh: "b".repeat(87) };
+  await a.post("/api/push/subscribe").send({ endpoint, keys }).expect(401);
+  await a
+    .post("/api/push/subscribe")
+    .set(auth())
+    .send({ endpoint: "https://example.org/", keys })
+    .expect(400);
+  await a
+    .post("/api/push/subscribe")
+    .set(auth())
+    .send({ endpoint, keys })
+    .expect(200);
+  await b
+    .post("/api/push/test")
+    .set("Authorization", "Bearer " + admin)
+    .send({ endpoint })
+    .expect(404);
+  await b
+    .delete("/api/push/unsubscribe")
+    .set(auth())
+    .send({ endpoint })
+    .expect(200);
+  await a.post("/api/push/test").set(auth()).send({ endpoint }).expect(404);
+});
 it("revokes sessions", async () => {
   await a.post("/api/auth/logout").set(auth()).expect(200);
   await b.get("/api/auth/me").set(auth()).expect(401);

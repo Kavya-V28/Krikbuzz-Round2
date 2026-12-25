@@ -79,6 +79,7 @@ The React 19 client uses TypeScript, Vite, Tailwind, React Router, TanStack Quer
 |GET M/summary|—|latest summary or null|
 |POST M/simulate|administrator Bearer|one ball, 401 missing or 403 fan|
 |GET /api/admin/status|administrator Bearer|service metrics and grouped moderation counts|
+|POST /api/push/test|Bearer, endpoint from the signed-in fan's saved subscription|accepted on push provider acknowledgement, 404 for missing subscription, 503 on provider failure|
 |GET /api/push/key|—|public key|
 |POST /api/push/subscribe, DELETE /api/push/unsubscribe|Bearer, PushSubscription JSON or endpoint for delete|ok|
 
@@ -110,4 +111,4 @@ Enable encrypted managed backups and point-in-time recovery. Also take a pg_dump
 
 ## Browser features and limitations
 
-Install the app through a supporting browser after one successful load. The offline shell shows the last public score with an update time. Online actions resume after catch-up. Enable or disable wicket alerts in Profile on HTTPS or trusted loopback. Voice input requires speech recognition and microphone permission. Review before sending. Browser and OS support varies. Both features require device checks before release. See REPORT.md for the verification boundary.
+Install the app through a supporting browser after one successful load. The offline shell shows the last public score with an update time. Online actions resume after catch-up. Enable or disable wicket alerts in Profile on HTTPS or trusted loopback. Voice input requires speech recognition and microphone permission. Review before sending. Use Profile ? Send test notification to check the current subscription. Acceptance by the push service does not guarantee delivery to a device. To test voice, open Ask AI, press Voice, say ?How many sixes??, stop and review the text before sending. Browser and OS support varies. Both features require device checks before release. See REPORT.md for the verification boundary.

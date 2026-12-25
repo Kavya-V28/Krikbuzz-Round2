@@ -1,0 +1,72 @@
+import { test, expect } from "@playwright/test";
+test("voice review, stop, explicit send and permission denial", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    let count = 0;
+    class Recognition {
+      onresult!: (e: unknown) => void;
+      onerror!: (e: unknown) => void;
+      onend!: () => void;
+      start() {
+        if (++count === 1)
+          this.onresult({ results: [[{ transcript: "Current score?" }]] });
+        else this.onerror({ error: "not-allowed" });
+      }
+      stop() {
+        this.onend();
+      }
+    }
+    Object.defineProperty(window, "SpeechRecognition", { value: Recognition });
+  });
+  await page.goto("/match/ask");
+  await page.getByRole("button", { name: "Voice" }).click();
+  await expect(page.getByLabel("Question")).toHaveValue("Current score?");
+  await expect(page.getByRole("button", { name: "Send" })).toBeDisabled();
+  await page.getByRole("button", { name: "Stop listening" }).click();
+  await page.getByLabel("Question").fill("How many sixes?");
+  await page.getByRole("button", { name: "Send" }).click();
+  await expect(page.getByRole("log")).toContainText("sixes");
+  await page.getByRole("button", { name: "Voice" }).click();
+  await expect(page.getByText(/Microphone access denied/)).toBeVisible();
+  await expect(page.getByLabel("Question")).toBeEditable();
+});
+test("browser push event shows a single notification per wicket", async ({
+  context,
+  page,
+  baseURL,
+}) => {
+  await context.grantPermissions(["notifications"], { origin: baseURL });
+  const session = await context.newCDPSession(page);
+  let registrationId = "";
+  session.on("ServiceWorker.workerRegistrationUpdated", (e) => {
+    for (const reg of e.registrations)
+      if (reg.scopeURL === baseURL + "/") registrationId = reg.registrationId;
+  });
+  await session.send("ServiceWorker.enable");
+  await page.goto("/");
+  await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
+  await expect.poll(() => registrationId).not.toBe("");
+  const dispatch = async (body: string) =>
+    session.send("ServiceWorker.deliverPushMessage", {
+      origin: baseURL!,
+      registrationId,
+      data: JSON.stringify({ seq: 19, body }),
+    });
+  const visible = () =>
+    page.evaluate(async () =>
+      (await (await navigator.serviceWorker.ready).getNotifications()).map(
+        (n) => [n.title, n.body, n.tag],
+      ),
+    );
+  for (const body of ["Wicket at 20/1", "Updated wicket at 20/1"]) {
+    await dispatch(body);
+    await expect.poll(visible).toEqual([["Wicket!", body, "wicket-19"]]);
+  }
+  await page.evaluate(async () => {
+    for (const n of await (
+      await navigator.serviceWorker.ready
+    ).getNotifications())
+      n.close();
+  });
+});
