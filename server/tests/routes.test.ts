@@ -157,6 +157,30 @@ it("stores and broadcasts only moderated chat with distributed rate limit", asyn
   expect((await a.get(path + "/chat")).body.chat).toHaveLength(5);
   expect(await moderate("abc".repeat(6))).toBe(false);
 });
+it("answers batting order from the current match before and during the chase", async () => {
+  const { start, advance } = await import("../src/game.js");
+  let s = start("demo", 1);
+  expect(await ask(s, "Who batted first?")).toBe(refusal);
+  s.card.team = "Test XI";
+  for (let i = 0; i < 6; i++) s = advance(s, 1).state;
+  for (const snapshot of [s, advance(s, 0).state]) {
+    for (const question of [
+      "who batted first",
+      "Which team batted first?",
+      "Who was batting in the first innings?",
+      "Who  went in to bat first?",
+    ]) {
+      expect(await ask(snapshot, question)).toBe("Test XI batted first.");
+    }
+    expect(await ask(snapshot, "Who batted first yesterday?")).toBe(refusal);
+  }
+  const current = await state();
+  const result = await a
+    .post(path + "/ask")
+    .send({ question: "who batted first" })
+    .expect(200);
+  expect(result.body.answer).toBe(current.card.team + " batted first.");
+});
 it("grounded commentary, questions, three highlights and refusal", async () => {
   const s = await state(),
     ball = (await tick(true, 6))!;

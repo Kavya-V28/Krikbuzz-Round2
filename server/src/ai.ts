@@ -203,6 +203,10 @@ export function facts(s: State, leader?: Rank) {
     leader: leader
       ? leader.name + " leads with " + leader.points + " points."
       : refusal,
+    battingFirst:
+      s.first || c.recent.length || c.legal
+        ? (s.first ?? c).team + " batted first."
+        : refusal,
     first: s.first
       ? s.first.team +
         " scored " +
@@ -231,9 +235,14 @@ export async function ask(s: State, q: string, leader?: Rank) {
     )
   )
     return refusal;
+  q = q.trim().replace(/\s+/g, " ");
   const data = facts(s, leader);
   const rules: [RegExp, keyof typeof data][] = [
     [/leaderboard|prediction leader/i, "leader"],
+    [
+      /\b(?:who|(?:which|what) (?:team|side)) (?:batted|bats|(?:is |was )?batting|went (?:in )?to bat) (?:first|1st|in the (?:first|1st) innings)(?: (?:today|in this match))?[?.!]*$/i,
+      "battingFirst",
+    ],
     [/first innings/i, "first"],
     [/summari[sz]e|match summary/i, "summary"],
     [/bowler.*wicket|most wickets/i, "bowler"],
