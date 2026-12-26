@@ -116,15 +116,25 @@ export function Players({ c, full = false }: { c: Card; full?: boolean }) {
   return (
     <section>
       <h2>{full ? c.team : "At the crease"}</h2>
-      <table>
+      <table aria-label={c.team + " batting"}>
         <thead>
           <tr>
             <th>Batting</th>
-            <th>R</th>
-            <th>B</th>
-            <th>4s</th>
-            <th>6s</th>
-            <th>SR</th>
+            <th scope="col" aria-label="Runs">
+              R
+            </th>
+            <th scope="col" aria-label="Balls faced">
+              B
+            </th>
+            <th scope="col" aria-label="Fours">
+              4s
+            </th>
+            <th scope="col" aria-label="Sixes">
+              6s
+            </th>
+            <th scope="col" aria-label="Strike rate">
+              SR
+            </th>
           </tr>
         </thead>
         <tbody>
@@ -157,14 +167,22 @@ export function Players({ c, full = false }: { c: Card; full?: boolean }) {
           Extras {c.extras} · Total {c.runs}/{c.wickets} ({c.overs})
         </p>
       )}
-      <table>
+      <table aria-label={c.opponent + " bowling"}>
         <thead>
           <tr>
             <th>Bowling</th>
-            <th>O</th>
-            <th>R</th>
-            <th>W</th>
-            <th>Econ</th>
+            <th scope="col" aria-label="Overs">
+              O
+            </th>
+            <th scope="col" aria-label="Runs conceded">
+              R
+            </th>
+            <th scope="col" aria-label="Wickets">
+              W
+            </th>
+            <th scope="col" aria-label="Economy rate">
+              Econ
+            </th>
           </tr>
         </thead>
         <tbody>
@@ -187,6 +205,11 @@ export function Players({ c, full = false }: { c: Card; full?: boolean }) {
           <h3>Fall of wickets</h3>
           <p>{c.falls.join(" • ") || "None yet"}</p>
           <h3>Runs per over</h3>
+          <p className="sr-only">
+            {c.overRuns
+              .map((runs, i) => "Over " + (i + 1) + ": " + runs + " runs")
+              .join(". ") || "No overs yet"}
+          </p>
           <ResponsiveContainer width="100%" height={150}>
             <BarChart
               data={c.overRuns.map((runs, i) => ({ runs, over: i + 1 }))}

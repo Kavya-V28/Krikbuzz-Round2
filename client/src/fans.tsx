@@ -274,6 +274,8 @@ export function Talk({ ai = false }: { ai?: boolean }) {
       <div
         className="log"
         role="log"
+        aria-label={ai ? "Match questions and answers" : "Fan chat messages"}
+        tabIndex={0}
         ref={list}
         onScroll={(e) => {
           const t = e.currentTarget;

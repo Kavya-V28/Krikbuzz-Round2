@@ -21,15 +21,21 @@ test("voice review, stop, explicit send and permission denial", async ({
   });
   await page.goto("/match/ask");
   await page.getByRole("button", { name: "Voice" }).click();
-  await expect(page.getByLabel("Question")).toHaveValue("Current score?");
+  await expect(
+    page.getByRole("textbox", { name: "Question", exact: true }),
+  ).toHaveValue("Current score?");
   await expect(page.getByRole("button", { name: "Send" })).toBeDisabled();
   await page.getByRole("button", { name: "Stop listening" }).click();
-  await page.getByLabel("Question").fill("How many sixes?");
+  await page
+    .getByRole("textbox", { name: "Question", exact: true })
+    .fill("How many sixes?");
   await page.getByRole("button", { name: "Send" }).click();
   await expect(page.getByRole("log")).toContainText("sixes");
   await page.getByRole("button", { name: "Voice" }).click();
   await expect(page.getByText(/Microphone access denied/)).toBeVisible();
-  await expect(page.getByLabel("Question")).toBeEditable();
+  await expect(
+    page.getByRole("textbox", { name: "Question", exact: true }),
+  ).toBeEditable();
 });
 test("browser push event shows a single notification per wicket", async ({
   context,

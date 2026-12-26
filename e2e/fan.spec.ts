@@ -53,12 +53,16 @@ test("fan journey, replay, offline score and mobile layout", async ({
   ).toBeVisible();
   await shot("leaderboard");
   await link("Chat").click();
-  await page.getByLabel("Message").fill("Super shot!");
+  await page
+    .getByRole("textbox", { name: "Message", exact: true })
+    .fill("Super shot!");
   await button("Send").click();
   await expect(page.getByText("Super shot!")).toBeVisible();
   await shot("chat");
   await link("Ask AI").click();
-  await page.getByLabel("Question").fill("Current score?");
+  await page
+    .getByRole("textbox", { name: "Question", exact: true })
+    .fill("Current score?");
   await button("Send").click();
   await expect(page.getByRole("log")).toContainText("overs");
   await shot("ask");

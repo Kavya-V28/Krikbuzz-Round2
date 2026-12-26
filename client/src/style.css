@@ -22,7 +22,7 @@
   --card: white;
   --edge: #d5e0ed;
   --soft: #486075;
-  --mint: #007454;
+  --mint: #006347;
 }
 .wrap {
   width: min(1170px, 94%);
@@ -517,4 +517,21 @@ input {
   * {
     animation: none !important;
   }
+}
+
+.skip-content {
+  position: fixed;
+  z-index: 100;
+  left: 12px;
+  top: 12px;
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--ink);
+}
+.skip-content:not(:focus) {
+  transform: translateY(-180%);
+}
+.light :focus-visible {
+  outline-color: #824200;
 }

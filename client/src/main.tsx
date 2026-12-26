@@ -1,5 +1,5 @@
 import { createRoot } from "react-dom/client";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { BrowserRouter, Link, NavLink, useLocation } from "react-router-dom";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Sun, Moon, CircleUserRound } from "lucide-react";
@@ -26,7 +26,18 @@ function App() {
   const { pathname: path } = useLocation(),
     home = path === "/",
     tab = path.split("/")[2];
+  const previousPath = useRef(path);
   useEffect(() => {
+    const label = path.startsWith("/match/")
+      ? tabs[tab as keyof typeof tabs]
+      : path.slice(1);
+    document.title =
+      (label ? label[0].toUpperCase() + label.slice(1) : "Match centre") +
+      " | Krikbuzz Live";
+    if (previousPath.current !== path) {
+      document.getElementById("main")?.focus({ preventScroll: true });
+      previousPath.current = path;
+    }
     window.scrollTo(0, 0);
   }, [path]);
   useEffect(() => {
@@ -124,6 +135,9 @@ function App() {
   return (
     <Context.Provider value={{ user, live, toast }}>
       <div className={light ? "app light" : "app"}>
+        <a className="skip-content" href="#main">
+          Skip to main content
+        </a>
         <header>
           <div className="wrap">
             <Link to="/" className="brand">
@@ -155,7 +169,7 @@ function App() {
             </div>
           </div>
         </header>
-        <main className="wrap">
+        <main id="main" tabIndex={-1} className="wrap">
           <div className="between">
             <span className={"status " + (live ? "ok" : "")} role="status">
               {status}
