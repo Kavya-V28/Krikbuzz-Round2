@@ -20,7 +20,7 @@ import org.json.JSONObject;
 public final class MatchActivity extends Activity {
     private WebView view;
     private static final int VOICE = 23;
-    private static final String DEFAULT = "https://comics-jim-dialogue-smilies.trycloudflare.com";
+    private static final String DEFAULT = "https://kitty-athletics-receiving-expenditure.trycloudflare.com";
     private String origin;
     private long requestedSeq;
     private void alertsChanged(){
@@ -51,6 +51,10 @@ public final class MatchActivity extends Activity {
     @Override public void onCreate(Bundle saved) {
         super.onCreate(saved);
         origin = getPreferences(MODE_PRIVATE).getString("origin", DEFAULT);
+        if ("https://comics-jim-dialogue-smilies.trycloudflare.com".equals(origin)) {
+            getPreferences(MODE_PRIVATE).edit().remove("origin").apply();
+            origin = DEFAULT;
+        }
         view = new WebView(this);
         view.setBackgroundColor(Color.rgb(7,16,30));
         if (Build.VERSION.SDK_INT >= 30) {
