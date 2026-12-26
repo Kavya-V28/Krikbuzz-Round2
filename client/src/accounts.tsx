@@ -74,6 +74,7 @@ export function Profile({ change }: Props) {
     { run, busy, error } = useTask();
   const [on, set] = useState(false);
   const supported =
+    import.meta.env.MODE !== "android" &&
     window.isSecureContext &&
     "Notification" in window &&
     "serviceWorker" in navigator &&

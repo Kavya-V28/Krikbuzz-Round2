@@ -11,3 +11,7 @@ test-results/
 playwright-report/
 coverage/
 *.zip
+*.apk
+*.jks
+*.p12
+*.keystore

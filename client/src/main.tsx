@@ -160,6 +160,14 @@ function App() {
               {status}
             </span>
             <small>SIMULATED CRICKET</small>
+            {import.meta.env.MODE === "android" && (
+              <button
+                type="button"
+                onClick={() => location.assign("krikbuzz://server")}
+              >
+                Server settings
+              </button>
+            )}
           </div>
           {!live && (
             <p>
@@ -206,5 +214,5 @@ createRoot(document.getElementById("root")!).render(
     </BrowserRouter>
   </QueryClientProvider>,
 );
-if ("serviceWorker" in navigator)
+if (import.meta.env.MODE !== "android" && "serviceWorker" in navigator)
   void navigator.serviceWorker.register("/sw.js");

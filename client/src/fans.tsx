@@ -208,7 +208,20 @@ export function Talk({ ai = false }: { ai?: boolean }) {
       list.current.scrollTop = list.current.scrollHeight;
   }, [history, q.data]);
   useEffect(() => () => voice.current?.stop(), []);
+  useEffect(() => {
+    if (import.meta.env.MODE !== "android" || !ai) return;
+    function transcript(e: Event) {
+      set(String((e as CustomEvent).detail).slice(0, 240));
+      say("Review the transcript, then press Send.");
+    }
+    window.addEventListener("krikvoice", transcript);
+    return () => window.removeEventListener("krikvoice", transcript);
+  }, [ai]);
   function record() {
+    if (import.meta.env.MODE === "android") {
+      location.assign("krikbuzz://voice");
+      return;
+    }
     if (!SpeechInput) return;
     try {
       if (listening) {
@@ -326,7 +339,7 @@ export function Talk({ ai = false }: { ai?: boolean }) {
           />
           <div className="line">
             {ai &&
-              (SpeechInput ? (
+              (import.meta.env.MODE === "android" || SpeechInput ? (
                 <button type="button" disabled={!live || busy} onClick={record}>
                   <Mic size={16} />
                   {listening ? "Stop listening" : "Voice"}
