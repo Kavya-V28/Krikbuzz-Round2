@@ -20,7 +20,7 @@ import org.json.JSONObject;
 public final class MatchActivity extends Activity {
     private WebView view;
     private static final int VOICE = 23;
-    private static final String DEFAULT = "https://anywhere-teenage-photos-lighter.z1.trycloudflare.com";
+    private static final String DEFAULT = "https://comics-jim-dialogue-smilies.trycloudflare.com";
     private String origin;
 
     @Override public void onCreate(Bundle saved) {

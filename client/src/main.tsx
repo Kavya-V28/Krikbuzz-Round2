@@ -127,7 +127,8 @@ function App() {
         <header>
           <div className="wrap">
             <Link to="/" className="brand">
-              <i>K</i>Krikbuzz <em>Live</em>
+              <img src="/cricket-ball.svg" width="36" height="36" alt="" />
+              Krikbuzz <em>Live</em>
             </Link>
             <nav aria-label="Primary">
               <NavLink to="/">Home</NavLink>

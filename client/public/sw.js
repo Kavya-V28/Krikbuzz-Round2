@@ -1,4 +1,4 @@
-const version = "krik-1";
+const version = "krik-ball-2";
 self.addEventListener("install", (event) =>
   event.waitUntil(
     (async () => {
@@ -6,9 +6,9 @@ self.addEventListener("install", (event) =>
         page = await fetch("/", { cache: "reload" });
       const html = await page.clone().text();
       await cache.addAll([
-        "/icon.svg",
-        "/icon-192.png",
-        "/icon-512.png",
+        "/cricket-ball.svg",
+        "/ball-192.png",
+        "/ball-512.png",
         "/manifest.webmanifest",
         ...Array.from(
           html.matchAll(/(?:src|href)="(\/assets\/[^"]+)"/g),
@@ -20,7 +20,19 @@ self.addEventListener("install", (event) =>
     })(),
   ),
 );
-self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
+self.addEventListener("activate", (e) =>
+  e.waitUntil(
+    (async () => {
+      const names = await caches.keys();
+      await Promise.all(
+        names
+          .filter((n) => n.startsWith("krik-") && n !== version)
+          .map((n) => caches.delete(n)),
+      );
+      await self.clients.claim();
+    })(),
+  ),
+);
 self.addEventListener("fetch", (e) => {
   const u = new URL(e.request.url);
   if (
@@ -43,7 +55,7 @@ self.addEventListener("push", (e) => {
   e.waitUntil(
     self.registration.showNotification(d.title || "Wicket!", {
       body: d.body,
-      icon: "/icon-192.png",
+      icon: "/ball-192.png",
       tag: d.seq ? "wicket-" + d.seq : "krik-test",
     }),
   );

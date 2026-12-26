@@ -62,20 +62,14 @@ header .wrap {
   gap: 5px;
   letter-spacing: -1px;
 }
-.brand i,
 .mark,
 .chip {
   display: inline-grid;
   place-items: center;
 }
-.brand i {
-  background: #42e6b0;
-  color: #092536;
-  width: 34px;
-  height: 34px;
-  border-radius: 11px 4px;
-  margin-right: 4px;
-  transform: skew(-9deg);
+.brand img {
+  flex: none;
+  margin-right: 3px;
 }
 em,
 .mine,
