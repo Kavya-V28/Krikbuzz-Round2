@@ -73,6 +73,7 @@ export function Profile({ change }: Props) {
   const { user, live, toast } = useContext(Context),
     { run, busy, error } = useTask();
   const [on, set] = useState(false);
+  const native = import.meta.env.MODE === "android";
   const supported =
     import.meta.env.MODE !== "android" &&
     window.isSecureContext &&
@@ -80,12 +81,18 @@ export function Profile({ change }: Props) {
     "serviceWorker" in navigator &&
     "PushManager" in window;
   useEffect(() => {
+    if (native) {
+      const refresh = () => set(!!window.KrikAlerts?.enabled());
+      refresh();
+      window.addEventListener("krikalerts", refresh);
+      return () => window.removeEventListener("krikalerts", refresh);
+    }
     if (supported)
       void navigator.serviceWorker.ready
         .then((r) => r.pushManager.getSubscription())
         .then((s) => set(!!s))
         .catch(() => set(false));
-  }, [supported]);
+  }, [supported, native]);
   if (!user) return <Navigate to="/login" />;
   async function toggle() {
     if (!on && (await Notification.requestPermission()) !== "granted")
@@ -120,14 +127,38 @@ export function Profile({ change }: Props) {
       <p>
         {user.email} · {user.role}
       </p>
-      {supported ? (
+      {native ? (
+        <>
+          <button
+            disabled={!on && !live}
+            onClick={() => {
+              const seq = JSON.parse(localStorage.snapshot || "{}").s?.seq;
+              if (on) location.assign("krikbuzz://disable");
+              else if (Number.isSafeInteger(seq))
+                location.assign("krikbuzz://enable/" + seq);
+              else toast("Wait for a live score and retry.");
+            }}
+          >
+            {on ? "Disable" : "Enable"} wicket alerts
+          </button>
+          <small>
+            Device alerts stay on after logout. Allow notifications in Android
+            settings. Background checks may be delayed.
+          </small>
+          {on && (
+            <button onClick={() => location.assign("krikbuzz://test")}>
+              Send test notification
+            </button>
+          )}
+        </>
+      ) : supported ? (
         <button disabled={busy || !live} onClick={() => run(toggle)}>
           {on ? "Disable" : "Enable"} wicket alerts
         </button>
       ) : (
         <p>Push unavailable on this device.</p>
       )}
-      {on && (
+      {!native && on && (
         <button
           disabled={busy || !live}
           onClick={() =>

@@ -1,4 +1,4 @@
-const version = "krik-ball-2";
+const version = "krik-ball-3";
 self.addEventListener("install", (event) =>
   event.waitUntil(
     (async () => {

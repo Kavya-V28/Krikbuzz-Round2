@@ -18,7 +18,7 @@ $dir="$PWD\build\android-"+[guid]::NewGuid().ToString('N')
 New-Item -ItemType Directory -Path "$dir\classes","$dir\dex","$dir\assets","$dir\signer" | Out-Null
 & "$PWD\node_modules\.bin\vite.cmd" build client --mode android --outDir "$dir\assets\web"
 Assert-KrikBuild 'React'
-& "$jdk\javac.exe" --release 8 -classpath "$tools\android.jar" -d "$dir\classes" android/MatchActivity.java
+& "$jdk\javac.exe" --release 8 -classpath "$tools\android.jar" -d "$dir\classes" android/MatchActivity.java android/WicketJob.java
 Assert-KrikBuild 'Java'
 & "$jdk\jar.exe" cf "$dir\classes.jar" -C "$dir\classes" .
 Assert-KrikBuild 'classes'

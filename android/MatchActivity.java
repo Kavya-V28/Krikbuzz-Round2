@@ -22,6 +22,31 @@ public final class MatchActivity extends Activity {
     private static final int VOICE = 23;
     private static final String DEFAULT = "https://comics-jim-dialogue-smilies.trycloudflare.com";
     private String origin;
+    private long requestedSeq;
+    private void alertsChanged(){
+        view.evaluateJavascript("window.dispatchEvent(new Event('krikalerts'))",null);
+    }
+    @Override public void onRequestPermissionsResult(int code,String[] names,int[] results){
+        super.onRequestPermissionsResult(code,names,results);
+        if(code==24 && results.length>0 && results[0]==0) WicketJob.enable(this,origin,requestedSeq);
+        if(code==24) alertsChanged();
+    }
+    @Override protected void onResume(){
+        super.onResume();
+        if(view!=null) alertsChanged();
+    }
+    private void enable(long seq){
+        requestedSeq=seq;
+        if(Build.VERSION.SDK_INT>=33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS")!=0){
+            requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"},24);
+        }else if(!WicketJob.allowed(this)){
+            startActivity(new Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE,getPackageName()));
+        }else{
+            WicketJob.enable(this,origin,seq);
+            alertsChanged();
+        }
+    }
 
     @Override public void onCreate(Bundle saved) {
         super.onCreate(saved);
@@ -45,12 +70,21 @@ public final class MatchActivity extends Activity {
         settings.setAllowContentAccess(false);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         settings.setSupportMultipleWindows(false);
+        view.addJavascriptInterface(new Object(){
+            @JavascriptInterface public boolean enabled(){return WicketJob.enabled(MatchActivity.this,origin);}
+            @JavascriptInterface public void sync(){
+                WicketJob.sync(getApplicationContext(),origin);
+            }
+        },"KrikAlerts");
         view.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView w, WebResourceRequest r) {
                 String url=r.getUrl().toString();
                 if (r.isForMainFrame() && r.hasGesture()) {
                     if (url.equals("krikbuzz://server")) editServer();
                     if (url.equals("krikbuzz://voice")) dictate();
+                    if(url.matches("krikbuzz://enable/[0-9]{1,16}")) enable(Long.parseLong(r.getUrl().getLastPathSegment()));
+                    if(url.equals("krikbuzz://disable")){WicketJob.disable(MatchActivity.this);alertsChanged();}
+                    if(url.equals("krikbuzz://test")) WicketJob.test(MatchActivity.this,origin);
                 }
                 return !localHost(r.getUrl());
             }
@@ -75,7 +109,7 @@ public final class MatchActivity extends Activity {
                 } catch (IOException missing) { return blocked(); }
             }
         });
-        view.loadUrl(origin+"/");
+        view.loadUrl(origin+("wicket".equals(getIntent().getAction())?"/match/live":"/"));
     }
     private boolean localHost(Uri u) {
         return "https".equals(u.getScheme()) && origin.equals("https://"+u.getEncodedAuthority());
@@ -101,6 +135,7 @@ public final class MatchActivity extends Activity {
                 field.setError("Use a Krikbuzz HTTPS address from Cloudflare, Azure or Render.");
                 return;
             }
+            if(!candidate.equals(origin)) WicketJob.disable(this);
             getPreferences(MODE_PRIVATE).edit().putString("origin",candidate).apply();
             dialog.dismiss();
             recreate();

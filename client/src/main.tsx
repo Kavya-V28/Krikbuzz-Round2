@@ -18,7 +18,7 @@ const tabs = {
   ask: "Ask AI",
 };
 function App() {
-  const { feed, status, retry } = useFeed(),
+  const { feed, status, retry, missed, dismiss } = useFeed(),
     live = status === "Live";
   const [light, toggle] = useState(localStorage.theme === "light");
   const [user, change] = useState<User>(),
@@ -170,6 +170,15 @@ function App() {
               </button>
             )}
           </div>
+          {missed > 0 && live && (
+            <div className="between" role="status">
+              <span>
+                {missed} {missed === 1 ? "wicket" : "wickets"} while
+                disconnected
+              </span>
+              <button onClick={dismiss}>Dismiss</button>
+            </div>
+          )}
           {!live && (
             <p>
               Scores may be stale. Online actions paused.{" "}

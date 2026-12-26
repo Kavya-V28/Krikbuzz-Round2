@@ -1,6 +1,8 @@
 # Krikbuzz Live for Android
 
-The locally signed Krikbuzz-Live.apk targets Android 15 and requires Android 8 or newer with an updated Android System WebView. This is a direct installation build. It bundles the mobile interface, connects over HTTPS and WSS, and keeps the last score on the device. The local model and PostgreSQL run on the server. Use Server settings to switch to a trusted replacement Krikbuzz origin if the temporary host expires. Sign in separately on each server. Voice uses the device's speech recognition app and always requires review. Browser push is unavailable in the WebView build.
+The locally signed Krikbuzz-Live.apk targets Android 15 and requires Android 8 or newer with an updated Android System WebView. This is a direct installation build. It bundles the mobile interface, connects over HTTPS and WSS, and keeps the last score on the device. The local model and PostgreSQL run on the server. Use Server settings to switch to a trusted replacement Krikbuzz origin if the temporary host expires. Sign in separately on each server. Voice uses the device's speech recognition app and always requires review. Version 1.3 adds Android notifications. Sign in, open Profile, enable wicket alerts and allow notifications. Alerts are device-wide for public demo wickets and remain enabled after logout. Disable them in Profile or Android settings. Changing servers disables them.
+
+The live feed triggers a check on each wicket and reconnect. Android JobScheduler also requests network-connected checks every 15 minutes. The OS may defer background checks or suspend them after force stop. This is periodic catch-up, not an instant cloud push service. A shared sequence cursor advances only after a complete ordered response. Multiple missed wickets produce one notification with the count and latest dismissal. Tap it to open the match.
 
 ## Rebuild on Windows
 

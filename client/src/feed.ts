@@ -26,6 +26,11 @@ export async function api<T>(
   if (!r.ok) throw Error(value.message || "Request failed. Please retry.");
   return value;
 }
+declare global {
+  interface Window {
+    KrikAlerts?: { enabled(): boolean; sync(): void };
+  }
+}
 type Feed = { s: State; balls: Ball[] };
 function cached(): Feed | undefined {
   try {
@@ -35,6 +40,7 @@ function cached(): Feed | undefined {
   }
 }
 export function useFeed() {
+  const [missed, count] = useState(0);
   const [feed, set] = useState(cached),
     [status, label] = useState("Connecting"),
     [attempt, retry] = useState(0);
@@ -76,6 +82,7 @@ export function useFeed() {
             "/ws?matchId=demo&since=" +
             current!.s.seq,
         ));
+        let replaying = true;
         socket.onopen = () => {
           if (!dead) label("Catching up");
         };
@@ -89,6 +96,11 @@ export function useFeed() {
           if (e.type === "ball") {
             if (e.seq <= current.s.seq) return;
             if (e.seq !== current.s.seq + 1) return socket.close();
+            if (e.wicket) {
+              if (replaying) count((n) => n + 1);
+              else if (import.meta.env.MODE === "android")
+                window.KrikAlerts?.sync();
+            }
             save({ s: e.state, balls: [...current.balls.slice(-39), e] });
           } else if (e.type === "commentary")
             save({
@@ -100,6 +112,8 @@ export function useFeed() {
               ),
             });
           else if (e.type === "ready") {
+            replaying = false;
+            if (import.meta.env.MODE === "android") window.KrikAlerts?.sync();
             delay = 500;
             label("Live");
             void qc.invalidateQueries();
@@ -141,5 +155,11 @@ export function useFeed() {
       window.removeEventListener("online", online);
     };
   }, [attempt]);
-  return { feed, status, retry: () => retry((n) => n + 1) };
+  return {
+    feed,
+    status,
+    missed,
+    dismiss: () => count(0),
+    retry: () => retry((n) => n + 1),
+  };
 }

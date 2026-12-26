@@ -49,9 +49,11 @@ test("browser push event shows a single notification per wicket", async ({
     const reg = await navigator.serviceWorker.ready;
     const worker = reg.active!;
     if (worker.state !== "activated") {
-      await new Promise<void>((resolve) => worker.addEventListener("statechange", () => {
-        if (worker.state === "activated") resolve();
-      }));
+      await new Promise<void>((resolve) =>
+        worker.addEventListener("statechange", () => {
+          if (worker.state === "activated") resolve();
+        }),
+      );
     }
   });
   await expect.poll(() => registrationId).not.toBe("");
@@ -77,4 +79,42 @@ test("browser push event shows a single notification per wicket", async ({
     ).getNotifications())
       n.close();
   });
+});
+
+test("missed wickets are counted once and live wickets stay separate", async ({
+  page,
+  request,
+}) => {
+  const state = await (await request.get("/api/matches/demo")).json();
+  const seq = state.seq;
+  await page.addInitScript((s) => {
+    localStorage.snapshot = JSON.stringify({ s, balls: [] });
+  }, state);
+  await page.routeWebSocket("**/ws?*", (socket) => {
+    const ball = (n: number) =>
+      socket.send(
+        JSON.stringify({
+          type: "ball",
+          seq: n,
+          wicket: true,
+          state: { ...state, seq: n },
+          result: "W",
+          commentary: "Wicket",
+          at: Date.now(),
+          over: 1,
+          delivery: 1,
+          batter: "M Khan",
+        }),
+      );
+    ball(seq + 1);
+    ball(seq + 1);
+    ball(seq + 2);
+    socket.send(JSON.stringify({ type: "ready", seq: seq + 2 }));
+    ball(seq + 3);
+  });
+  await page.goto("/");
+  const summary = page.getByText("2 wickets while disconnected");
+  await expect(summary).toBeVisible();
+  await page.getByRole("button", { name: "Dismiss", exact: true }).click();
+  await expect(summary).toHaveCount(0);
 });
