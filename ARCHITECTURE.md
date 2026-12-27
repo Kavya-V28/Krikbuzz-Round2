@@ -18,6 +18,26 @@ flowchart LR
   P --> UI
 ```
 
+## Data model
+
+The [PostgreSQL migration](server/migrations/001.sql) defines the keys and constraints.
+
+| Records | Relationship and purpose |
+| --- | --- |
+| users, sessions, subscriptions | A user owns login sessions and can register device subscriptions. |
+| teams, players, matches, cycles, innings | The demo repeats matches. Innings identifiers distinguish successive games. |
+| simulator, balls, stats | The simulator tracks progress. A delivery is keyed by match and sequence. Innings, over and delivery also identify it uniquely. |
+| predictions | The key combines match, innings, over and user, so concurrent requests cannot create a second pick. The leaderboard aggregates settled points. |
+| chat, moderation | Chat stores accepted messages. Moderation records decisions separately. |
+| jobs, summaries, outbox | Jobs use match, sequence and task kind. Summaries retain innings highlights. The outbox lets gateways recover committed events. |
+
+## Trade-offs
+
+- Stored ball snapshots simplify replay and recovery at the cost of storage and bandwidth.
+- Redis speeds notification across gateways. PostgreSQL reconciliation adds queries but allows recovery when a signal is lost.
+- Constrained local inference limits answer variety and consumes CPU. Scores remain independent of model latency.
+- Cached scorecards can be stale until reconnection. The interface marks the offline state and pauses online actions.
+
 ## Boundaries
 
 - client/src/main.tsx uses the URL and React Router for screens. feed.ts owns the socket, public snapshot and REST client. TanStack Query manages chat, recaps, picks, account-specific ranking display and operator status. score.tsx renders state and over charts. accounts.tsx and fans.tsx handle mutations and errors.

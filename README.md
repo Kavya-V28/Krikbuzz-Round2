@@ -6,6 +6,34 @@ Follow Mumbai Waves and Delhi Kites through continuously simulated five-over mat
 
 ![Featured match in the desktop browser](docs/home.png)
 
+## Test logins
+
+- **Guest** - Open Home or Scorecard without signing in. In Ask the Match, try "Who batted first?" and compare the result with the scorecard.
+- **Fan** - Choose Log in, then Create account. Use a unique test email such as fan-123456@example.org, a display name and a fresh password of 8 to 72 characters. Registration signs you in immediately. Log out from Profile and sign back in with those same credentials. Try a prediction for the next over and send a friendly chat message. Each reviewer can have an independent account.
+- **Admin** - On a private checkout, set ADMIN_EMAIL and ADMIN_PASSWORD using the [environment template](.env.example), run `npm run db:seed` after database setup and sign in with those values. The automated operator test uses operator@example.org and a per-run password in an isolated schema. No public admin password is distributed. Run `npm run test:e2e` to exercise both roles.
+
+## Feature status
+
+| Area | Evidence and limits |
+| --- | --- |
+| Accounts, live feed, replay, predictions, leaderboard and chat | Implemented. Contract and browser tests cover the demo match, including role denial, locked picks and reconnects. |
+| Commentary, Ask, moderation and three-highlight recaps | Local model with constrained outputs. An instant fallback keeps scores live when inference is unavailable. |
+| Scaling | Two local gateway processes tested with Redis. Deployment on separate hosts remains unverified. |
+| Offline and accessibility | Previously loaded scorecard works offline. Keyboard journey tested. Windows Narrator read the skip link and score in Edge. |
+| Voice and wicket notifications | Browser handlers tested. Physical phone delivery and speech recognition remain unverified. |
+| Hosting | The laptop-backed preview can expire. Independent availability through January 31 is unverified. |
+
+## AI usage log
+
+| Work | Tool or model | Use and verification |
+| --- | --- | --- |
+| Development, December 25-27 | OpenAI Codex | Assisted with implementation, fixes, tests, Android packaging and documentation. Checked work with TypeScript, lint, unit and contract tests, browser journeys and load tests. |
+| Parallel development | Antigravity | Also used during development. Individual changes were not tracked separately by assistant. |
+| Runtime | Local Qwen2.5-0.5B-Instruct via node-llama-cpp | Selects constrained commentary, moderation decisions, match answers and highlights. The server computes the figures and declines unsupported questions. The container check runs without network access. |
+| Speech input | Browser or Android speech recognizer | Produces a transcript for review before sending. Device speech services may process audio externally. |
+
+See [verification results](REPORT.md) and [walkthrough](WALKTHROUGH.md) for test scope and examples.
+
 ## This Windows checkout
 
 Keep the original application on 3000. This separate project uses **http://127.0.0.1:3100**. Use the exact hostname because the server verifies WebSocket origins. The machine-specific .runtime directory, model, database and .env are deliberately excluded from Git.
